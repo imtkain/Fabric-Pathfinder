@@ -6,8 +6,11 @@ Purpose
   Enables automatic substitution of environment-specific GUIDs, connection
   strings, and IDs when promoting Fabric artifacts between environments.
 
-Target
-  fabric-cicd deployments via Azure DevOps
+Use Cases
+  1. fabric-cicd: Generates parameter files for Azure DevOps deployments
+  2. Fabric Deployment Pipelines: Validates Variable Library completeness by
+     comparing mapped artifacts against configured value sets to identify
+     missing parameterization before promotion
 
 Canonical Source
   DEV is the source of truth. All mappings are LEFT JOINed from DEV to
