@@ -69,16 +69,20 @@ Additional requirements:
 
 The notebook calls Fabric REST APIs to collect tenant metadata and writes to these tables in `wh_integration`:
 
-| Table | Description | Used by Views |
-|-------|-------------|---------------|
-| `workspace_items` | All Fabric items (reports, lakehouses, notebooks, etc.) with workspace context | Yes |
-| `tenant_connections` | Tenant-level connection definitions | Yes |
-| `sql_endpoint_connections` | SQL connection strings for Warehouses and Lakehouses | Yes |
-| `item_schedules` | Refresh schedules for Dataflows and Semantic Models | No |
-| `workspace_role_assignments` | User/group/SPN role assignments per workspace | No |
-| `capacities` | Fabric capacities (F-SKUs) with region and state | No |
-| `gateways` | On-premises, personal, and VNet gateways | No |
-| `workspace_git_connections` | Git integration status per workspace | No |
+> **Warning: Non-Admin API Visibility**
+>
+> Non-Admin APIs only return resources the authenticating identity has access to. For example, if your service principal does not have access to certain connections, those connections will not appear in the inventory.
+
+| Table | API Type | Description | Used by Views |
+|-------|----------|-------------|---------------|
+| `workspace_items` | Admin | All Fabric items (reports, lakehouses, notebooks, etc.) with workspace context | Yes |
+| `tenant_connections` | Non-Admin | Tenant-level connection definitions | Yes |
+| `sql_endpoint_connections` | Non-Admin | SQL connection strings for Warehouses and Lakehouses | Yes |
+| `item_schedules` | Non-Admin | Refresh schedules for Dataflows and Semantic Models | No |
+| `workspace_role_assignments` | Non-Admin | User/group/SPN role assignments per workspace | No |
+| `capacities` | Non-Admin | Fabric capacities (F-SKUs) with region and state | No |
+| `gateways` | Non-Admin | On-premises, personal, and VNet gateways | No |
+| `workspace_git_connections` | Admin | Git integration status per workspace | No |
 
 ### Step 2: Views Map Artifacts Across Environments
 
