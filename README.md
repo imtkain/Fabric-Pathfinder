@@ -9,6 +9,8 @@ Tenant-wide inventory collection and cross-environment artifact mapping for Micr
 3. Execute `fabric_pathfinder_views.sql` in the warehouse to create environment mapping views
 4. Query `vw_env_map_all` to get DEV/UAT/PROD artifact mappings for CI/CD parameterization
 
+<img width="1246" height="429" alt="image" src="https://github.com/user-attachments/assets/fbc0be43-ceba-47a1-9797-0aa6d08f2de2" />
+
 ## Table of Contents
 
 - [Why This Exists](#why-this-exists)
