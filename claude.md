@@ -60,13 +60,13 @@ display(df_items.limit(1000))
 **Important:** Notebooks and READMEs that use the Fabric Admin API must include the following notice at the top:
 
 > **Admin API Access Required**
->
+> 
 > This notebook uses the Fabric Admin API. Requirements:
 > - **User mode:** The executing user must have Fabric tenant administrator rights.
 > - **SPN mode:** A Fabric Administrator must enable the following tenant settings:
 >   - `Service principals can use Fabric APIs` (Developer settings)
 >   - `Service principals can access read-only admin APIs` (Admin API settings)
->
+>   
 >   The SPN's security group must be added to both settings.
 
 ## Authentication Pattern
@@ -109,14 +109,14 @@ SP_CLIENT_SECRET = cred.getSecret(KEY_VAULT_URL, "fabric-spn-client-secret")
 def get_auth_headers() -> dict:
     """
     Acquires Fabric API bearer token based on configured auth_mode.
-
+    
     Modes:
         "user": Uses mssparkutils.credentials.getToken() with notebook runner's identity
         "spn": Uses MSAL client credentials flow with explicit SPN credentials
-
+    
     Returns:
         dict: Headers with Authorization bearer token and Content-Type.
-
+    
     Raises:
         ValueError: If auth_mode is "spn" but credentials are not configured.
     """
@@ -124,36 +124,36 @@ def get_auth_headers() -> dict:
         raw_token = mssparkutils.credentials.getToken("https://api.fabric.microsoft.com/")
         access_token = raw_token.token if hasattr(raw_token, "token") else raw_token
         log("Using user identity authentication")
-
+    
     elif auth_mode == "spn":
         if not all([TENANT_ID, SP_CLIENT_ID, SP_CLIENT_SECRET]):
             raise ValueError(
                 "SPN authentication requires TENANT_ID, SP_CLIENT_ID, and SP_CLIENT_SECRET. "
                 "Configure these in the authentication section."
             )
-
+        
         from msal import ConfidentialClientApplication
-
+        
         app = ConfidentialClientApplication(
             client_id=SP_CLIENT_ID,
             client_credential=SP_CLIENT_SECRET,
             authority=f"https://login.microsoftonline.com/{TENANT_ID}"
         )
-
+        
         result = app.acquire_token_for_client(
             scopes=["https://api.fabric.microsoft.com/.default"]
         )
-
+        
         if "access_token" not in result:
             error_desc = result.get("error_description", "Unknown error")
             raise Exception(f"SPN token acquisition failed: {error_desc}")
-
+        
         access_token = result["access_token"]
         log("Using service principal authentication")
-
+    
     else:
         raise ValueError(f"Invalid auth_mode: {auth_mode}. Must be 'user' or 'spn'.")
-
+    
     return {
         "Authorization": f"Bearer {access_token}",
         "Content-Type": "application/json"
@@ -187,38 +187,38 @@ BASE_DELAY_SECONDS = 2.0  # Exponential backoff: 2, 4, 8, 16, 32, 64 seconds
 
 
 def api_get_with_retry(
-    url: str,
-    headers: dict,
+    url: str, 
+    headers: dict, 
     params: Optional[dict] = None
 ) -> requests.Response:
     """
     Performs GET request with exponential backoff retry on 429 (rate limit) errors.
-
+    
     Args:
         url: API endpoint URL.
         headers: Auth headers from get_auth_headers().
         params: Optional query parameters.
-
+    
     Returns:
         requests.Response: Successful response object.
-
+    
     Raises:
         requests.HTTPError: If max retries exceeded or non-429 error occurs.
     """
     params = params or {}
-
+    
     for attempt in range(MAX_RETRIES):
         resp = requests.get(url, headers=headers, params=params)
-
+        
         if resp.status_code == 429:
             delay = BASE_DELAY_SECONDS * (2 ** attempt)
             log(f"  ⚠ Rate limited (429). Retry {attempt + 1}/{MAX_RETRIES} after {delay}s...")
             time.sleep(delay)
             continue
-
+        
         resp.raise_for_status()
         return resp
-
+    
     raise requests.HTTPError(f"Max retries ({MAX_RETRIES}) exceeded for {url}")
 ```
 
@@ -234,9 +234,9 @@ while True:
     params = {"continuationToken": continuation_token} if continuation_token else {}
     resp = api_get_with_retry(url, headers, params)
     payload = resp.json()
-
+    
     results.extend(payload.get("value", []))
-
+    
     continuation_token = payload.get("continuationToken")
     if not continuation_token:
         break
@@ -258,7 +258,7 @@ def ensure_object_exists(
     url = f"https://api.fabric.microsoft.com/v1/workspaces/{workspace_id}/{object_type.lower()}s"
     resp = api_get_with_retry(url, headers)
     existing = [item["displayName"] for item in resp.json().get("value", [])]
-
+    
     if object_name not in existing:
         log(f"{object_type} '{object_name}' not found. Creating...")
         create_func(headers, object_name)
@@ -277,14 +277,14 @@ def ensure_object_exists(
 def refresh_all() -> None:
     """Wrapper function demonstrating execution summary pattern."""
     start_time = time.time()
-
+    
     # Track results
     results = {
         "workspace_items": {"status": None, "count": 0, "detail": ""},
         "tenant_connections": {"status": None, "count": 0, "detail": ""},
         "sql_endpoints": {"status": None, "count": 0, "detail": ""},
     }
-
+    
     # Execute tasks with try/except for graceful failure
     try:
         items = refresh_workspace_items(headers)
@@ -296,25 +296,49 @@ def refresh_all() -> None:
     except Exception as e:
         results["workspace_items"] = {"status": "failed", "count": 0, "detail": str(e)}
         log(f"  ✗ workspace_items failed: {e}")
-
+    
     # ... repeat for other tasks ...
-
+    
     # Print execution summary
     elapsed = time.time() - start_time
     succeeded = sum(1 for r in results.values() if r["status"] == "success")
     failed = sum(1 for r in results.values() if r["status"] == "failed")
-
+    
     log("=" * 60)
     log("EXECUTION SUMMARY")
     log("=" * 60)
-
+    
     for task_name, result in results.items():
         icon = "✓" if result["status"] == "success" else "✗"
         log(f"{task_name:25} {icon} {result['detail']}")
-
+    
     log("-" * 60)
     log(f"Total: {len(results)} tasks | {succeeded} succeeded | {failed} failed | {elapsed:.1f}s elapsed")
     log("=" * 60)
+```
+
+ipynb Write Standards for Fabric Compatibility
+When editing notebooks programmatically, ensure:
+ - source must be a list of strings, not a single string
+ - Each line except the last must end with \n
+ - Preserve all metadata (especially microsoft, synapse_widget, spark_compute, dependencies)
+ - Keep cell IDs intact (don't regenerate them)
+ - Maintain nbformat: 4 and nbformat_minor: 5
+
+Example correct format:
+```
+{
+  "cell_type": "code",
+  "source": [
+    "line 1\n",
+    "line 2\n",
+    "line 3"
+  ],
+  "metadata": {...},
+  "outputs": [],
+  "execution_count": null,
+  "id": "abc123..."
+}
 ```
 
 ## README Structure
