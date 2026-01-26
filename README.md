@@ -34,6 +34,16 @@ Fabric Pathfinder solves this by:
 1. **Inventorying your tenant** via Fabric REST APIs (the notebook)
 2. **Mapping artifacts across environments** using naming conventions (the SQL views)
 
+### Vacation and Offboarding Coverage
+
+Beyond CI/CD, the inventory provides critical visibility into artifact ownership. When someone goes on vacation or leaves the organization, you need to know what they own. Microsoft Entra ID's 30-day sign-in requirement can result in account deletion, and with it, orphaned artifacts that nobody knows exist until something breaks.
+
+The `workspace_role_assignments` table captures who has access to what, enabling proactive ownership transfers before access is lost.
+
+> **Coming Soon: Fabric Usurp**
+>
+> A companion project using undocumented APIs that enables non-SPN users to take over all objects in a specified workspace in one shot, without the UI, from a notebook. This will streamline bulk ownership transfers during offboarding.
+
 The output supports two CI/CD approaches:
 
 - **fabric-cicd**: Generate parameter files for Azure DevOps deployments
